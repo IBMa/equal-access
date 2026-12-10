@@ -25,7 +25,7 @@
     "@testing-library/jest-dom": "^5.16.5",
     "@testing-library/react": "11.2.7",
     "@testing-library/user-event": "^14.4.3",
-    "accessibility-checker": "^3.1.45",
+    "accessibility-checker": "*",
     "jest": "27.5.1",
     "jest-pnp-resolver": "1.2.2",
     "react": "17.0.1",
