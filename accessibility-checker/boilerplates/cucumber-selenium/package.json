@@ -4,7 +4,7 @@
     "test:cucumber:report": "cucumber-js -f json:results/cucumber_report.json; node generate;"
   },
   "devDependencies": {
-    "accessibility-checker": "^3.0.1",
+    "accessibility-checker": "*",
     "chai": "^4.2.0",
     "chromedriver": "*",
     "cucumber": "^6.0.5",
