@@ -7,10 +7,9 @@
     "test": "node_modules/jest/bin/jest.js test/*.test.js"
   },
   "devDependencies": {
-    "accessibility-checker": "^3.1.45",
+    "accessibility-checker": "*",
     "chromedriver": "*",
-    "install": "^0.10.1",
-    "jest": "^26.0.1",
+    "jest": "^29.6.3",
     "selenium-webdriver": "4.9.2"
   }
 }
