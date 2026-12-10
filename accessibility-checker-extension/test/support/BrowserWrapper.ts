@@ -134,7 +134,7 @@ export class BrowserWrapper {
         }
 
         if (this.browser) {
-            (await this.browser).close();
+            await (await this.browser).close();
         }
         this.browser = null;
     }
