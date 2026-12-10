@@ -30,6 +30,8 @@
     "wdio-chromedriver-service": {
       "webdriverio": "^9.33.1",
       "@wdio/types": "^9.33.1"
-    }
+    },
+    "@puppeteer/browsers": "^3.3.2",
+    "zod": "^4.6.7"
   }
 }

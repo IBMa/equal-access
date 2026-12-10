@@ -28,6 +28,7 @@
       "webdriverio": "^9.33.1",
       "@wdio/types": "^9.33.1"
     },
-    "basic-ftp": "^6.2.6"
+    "basic-ftp": "^6.2.6",
+    "@puppeteer/browsers": "^3.3.2"
   }
 }
