@@ -10,10 +10,13 @@
     "node": ">=10"
   },
   "devDependencies": {
-    "accessibility-checker": "^3.0.1",
-    "chai": "^3.5.0",
+    "accessibility-checker": "*",
+    "chai": "^4.3.0",
     "chromedriver": "*",
-    "mocha": "^3.0.2",
+    "mocha": "^11.0.0",
     "selenium-webdriver": "4.9.2"
+  },
+  "overrides": {
+    "serialize-javascript": "^7.1.5"
   }
 }
