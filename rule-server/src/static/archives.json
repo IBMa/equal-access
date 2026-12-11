@@ -5,6 +5,12 @@
         "path": "/archives/latest"
     },
     {
+        "id": "11December2026",
+        "name": "11 December 2026 Deployment (IBM 7.3)",
+        "version": "4.0.36",
+        "path": "/archives/2026.12.11"
+    },
+    {
         "id": "13November2026",
         "name": "13 November 2026 Deployment (IBM 7.3)",
         "version": "4.0.35",
