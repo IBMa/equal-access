@@ -75,6 +75,10 @@ export class VisUtil {
      * @memberOf VisUtil
      */
      public static isNodeVisible(nodeIn: Node) : boolean {
+        return VisUtil._isNodeVisible(nodeIn, false);
+    }
+
+    private static _isNodeVisible(nodeIn: Node, ignoreVisibilityHidden: boolean) : boolean {
 
         // Check the nodeType if this node, if this node is a text node then
         // we get the parentnode and set that as the node as a text nodes,
@@ -122,14 +126,15 @@ export class VisUtil {
             return false;
         }
 
-        let cacheVal = CacheUtil.getCache(node, "PT_NODE_HIDDEN", undefined);
+        const cacheKey = ignoreVisibilityHidden ? "PT_NODE_ANCESTOR_VISIBLE" : "PT_NODE_HIDDEN";
+        let cacheVal = CacheUtil.getCache(node, cacheKey, undefined);
         if (cacheVal !== undefined) {
             return cacheVal;
         }
-        // Set PT_NODE_HIDDEN to false for all the nodes, before the check and this will be changed to
-        // true when we detect that the node is hidden. We have to set it to false so that we know
+        // Set cacheKey to false for all the nodes, before the check and this will be changed to
+        // true when we detect that the node is visible. We have to set it to false so that we know
         // the rules has already been checked.
-        cacheVal = CacheUtil.setCache(node, "PT_NODE_HIDDEN", false);
+        cacheVal = CacheUtil.setCache(node, cacheKey, false);
 
         // Check if this node is visible, we check couple of CSS properties and hidden attribute.
         // area, param and audio elements we do not check if they are hidden as it does not apply to them.
@@ -154,7 +159,7 @@ export class VisUtil {
             // In the case that defaultView does not exists return true to identify that this
             // node is visible, because were not able to detect if it was not.
             else {
-                return CacheUtil.setCache(node, "PT_NODE_HIDDEN", true);
+                return CacheUtil.setCache(node, cacheKey, true);
             }
 
             // Get the hidden element property and hidden attribute
@@ -173,7 +178,7 @@ export class VisUtil {
                 (hiddenAttribute === null || hiddenAttribute === undefined) &&
                 !hiddenPropertyCustom // This covers false, null or undefined
             ) {
-                return CacheUtil.setCache(node, "PT_NODE_HIDDEN", true);
+                return CacheUtil.setCache(node, cacheKey, true);
             }
 
             // In the case that the compStyle is defined we check the following:
@@ -187,25 +192,25 @@ export class VisUtil {
             //  node custom hidden property ser (node.PT_NODE_HIDDEN)
             // If any of the above conditions are true then we return false as this element is not visible
             if ((compStyle !== null && ((compStyle.getPropertyValue('display') === 'none' ||
-                (!CacheUtil.getCache(node, "Visibility_Check_Parent", null) && compStyle.getPropertyValue('visibility') === 'hidden'))) ||
+                (!ignoreVisibilityHidden && compStyle.getPropertyValue('visibility') === 'hidden'))) ||
                 (compStyle.getPropertyValue('display') !== 'block'  && (hiddenProperty || hiddenAttribute != null || hiddenPropertyCustom)))) {
                 // Set a custom expandos property on the the node to identify that it is hidden, so that we can uses
                 // use this in the rules to determine if the node is hidden or not, if we need to.
                 // Use expandos property instead of a hash map which stores the elements, adding/checking expandos
                 // properties is a lot faster performance whise. For Hash map we need to store based on xpath, and to calculate
                 // xpath it is more performance impact.
-                return CacheUtil.setCache(node, "PT_NODE_HIDDEN", false);
+                return CacheUtil.setCache(node, cacheKey, false);
             }
 
             // check content-visibility: if the content-visibility is hidden, then, return false as the element is not visible
             if (VisUtil.isContentHidden(node)) {
-                return CacheUtil.setCache(node, "PT_NODE_HIDDEN", false);
+                return CacheUtil.setCache(node, cacheKey, false);
             }
 
             // check hidden by clip-path
             // TODO: need to check if hidden content contains focusable elements, similarly to offscreen content
             if (ClipPathUtil.isNodeVisuallyHiddenByClipPath(node)) {
-                return CacheUtil.setCache(node, "PT_NODE_HIDDEN", false);
+                return CacheUtil.setCache(node, cacheKey, false);
             }
         }
 
@@ -219,27 +224,17 @@ export class VisUtil {
         // have to duplicate the logic for checking if the node is visible or not for all the parents starting with
         // child node.
         if (parentElement != null && parentElement.nodeType === 1) {
-            // When we have a parent element going through the isNodeVisible function we have to mark it as such
-            // so that in the function we can skip checking visibility: hidden for parent elements since visibility: hidden
-            // is inherited, which allows a child to have a different setting then the child. This property only needs to be checked
-            // once for the first element that is passed down and that is all. Ignore it for all the parents that we iterate over.
-            CacheUtil.setCache(parentElement as Element, "Visibility_Check_Parent", true);
+            // In the same document, skip visibility: hidden on ancestors because a descendant
+            // can override it with visibility: visible. Across a document boundary (such as an
+            // iframe to its host element), visibility does not inherit, so check the host directly.
+            const sameDocument = parentElement.ownerDocument === node.ownerDocument;
+            const nodeVisible = VisUtil._isNodeVisible(parentElement, sameDocument);
 
-            // Check upwards recursively, and save the results in an variable
-            let nodeVisible = VisUtil.isNodeVisible(parentElement);
-
-            // If the node is found to not be visible then add the custom PT_NODE_HIDDEN to true.
-            // so that we can use this in the rules.
-            // if (!nodeVisible) {
-            //     CacheUtil.setCache(node, "PT_NODE_HIDDEN", true);
-            // }
-
-            // Check upwards recursively
-            return CacheUtil.setCache(node, "PT_NODE_HIDDEN", nodeVisible);
+            return CacheUtil.setCache(node, cacheKey, nodeVisible);
         }
 
         // Return true (node is visible)
-        return CacheUtil.setCache(node, "PT_NODE_HIDDEN", true);
+        return CacheUtil.setCache(node, cacheKey, true);
     }
 
     /**
