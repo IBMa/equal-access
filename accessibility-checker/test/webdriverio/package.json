@@ -10,10 +10,10 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "@wdio/cli": "^9.0.0",
-    "@wdio/local-runner": "^9.0.0",
-    "@wdio/mocha-framework": "^9.0.0",
-    "@wdio/spec-reporter": "^9.0.0",
+    "@wdio/cli": "^9.33.1",
+    "@wdio/local-runner": "^9.33.1",
+    "@wdio/mocha-framework": "^9.33.1",
+    "@wdio/spec-reporter": "^9.33.1",
     "accessibility-checker": "file:../../src",
     "chromedriver": "*",
     "ts-node": "^10.9.1",
@@ -25,7 +25,10 @@
     "serialize-javascript": "^7.0.5",
     "tmp": "^0.2.7",
     "wdio-chromedriver-service": {
-      "webdriverio": "^9.31.5"
-    }
+      "webdriverio": "^9.33.1",
+      "@wdio/types": "^9.33.1"
+    },
+    "basic-ftp": "^6.2.6",
+    "@puppeteer/browsers": "^3.3.2"
   }
 }

@@ -5,10 +5,15 @@
         "test": "protractor conf.js"
     },
     "devDependencies": {
-        "accessibility-checker": "^3.1.6",
+        "accessibility-checker": "*",
         "chromedriver": "*",
         "express": "^4.16.3",
         "protractor": "^5.4.4",
         "serve-index": "^1.9.1"
+    },
+    "overrides": {
+        "adm-zip": "^0.6.1",
+        "form-data": "^4.0.7",
+        "tmp": "^0.2.7"
     }
 }

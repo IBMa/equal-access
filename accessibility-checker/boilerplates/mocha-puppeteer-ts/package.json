@@ -16,5 +16,8 @@
     "mocha": "^11",
     "puppeteer": "^25.1.0",
     "typescript": "^5.7.3"
+  },
+  "overrides": {
+    "serialize-javascript": "^7.1.5"
   }
 }

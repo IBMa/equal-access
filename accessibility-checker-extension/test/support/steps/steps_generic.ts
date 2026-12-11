@@ -129,8 +129,7 @@ After(async function (scenario) {
 });
 
 AfterAll(async () => {
-    const b = BrowserWrapper.get();
-    if (b.tabs.length === 0) {
-        b.closeBrowser();
-    }
+    // Always close the browser, even when a scenario failed and left its tab open.
+    // An open browser keeps the node process alive, so a failing run would hang instead of exiting.
+    await BrowserWrapper.get().closeBrowser();
 })
