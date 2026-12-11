@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!--
+   /******************************************************************************
+     Copyright:: 2026- IBM, Inc
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+    http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+  *****************************************************************************/
+-->
+
+
+<html lang="en-US">
+  <head>
+    <title>Sandbox</title>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <main>
+      <iframe style="visibility:hidden" srcdoc="<html><body><div style='visibility:visible'>hidden</div></body></html>"></iframe>
+      <iframe style="visibility:hidden" aria-hidden="true" srcdoc="<html><body>hidden</body></html>"></iframe>
+      <div style="visibility:hidden"><iframe srcdoc="<html><body>hidden</body></html>"></iframe></div>
+      <div style="visibility:hidden"><iframe style="visibility:visible" srcdoc="<html><body>visible</body></html>"></iframe></div>
+      <div style="visibility:hidden"><img style="visibility:visible" src="../support/nav_home.gif" /></div>
+    </main>
+    <script>
+      UnitTest = {
+        ruleIds: [
+          'frame_title_exists',
+          'aria_hidden_nontabbable',
+          'html_lang_exists',
+          'img_alt_valid'
+        ],
+        results: [
+          {
+            "ruleId": "html_lang_exists",
+            "value": [
+              "INFORMATION",
+              "PASS"
+            ],
+            "path": {
+              "dom": "/html[1]",
+              "aria": "/document[1]"
+            },
+            "reasonId": "Pass_0",
+            "message": "Page language detected as \"en-US\"",
+            "messageArgs": [
+              "en-US"
+            ],
+            "apiArgs": [],
+            "category": "Accessibility"
+          },
+          {
+            "ruleId": "frame_title_exists",
+            "value": [
+              "INFORMATION",
+              "FAIL"
+            ],
+            "path": {
+              "dom": "/html[1]/body[1]/main[1]/div[2]/iframe[1]",
+              "aria": "/document[1]/main[1]"
+            },
+            "reasonId": "Fail_1",
+            "message": "Inline frame does not have a 'title' attribute",
+            "messageArgs": [],
+            "apiArgs": [],
+            "category": "Accessibility"
+          },
+          {
+            "ruleId": "html_lang_exists",
+            "value": [
+              "INFORMATION",
+              "FAIL"
+            ],
+            "path": {
+              "dom": "/html[1]/body[1]/main[1]/div[2]/iframe[1]/html[1]",
+              "aria": "/document[1]/main[1]/document[1]"
+            },
+            "reasonId": "Fail_3",
+            "message": "Page detected as HTML, but does not have a 'lang' attribute",
+            "messageArgs": [],
+            "apiArgs": [],
+            "category": "Accessibility"
+          },
+          {
+            "ruleId": "img_alt_valid",
+            "value": [
+              "INFORMATION",
+              "FAIL"
+            ],
+            "path": {
+              "dom": "/html[1]/body[1]/main[1]/div[3]/img[1]",
+              "aria": "/document[1]/main[1]/img[1]"
+            },
+            "reasonId": "fail_no_alt",
+            "message": "The image has neither an accessible name nor is marked as decorative or redundant",
+            "messageArgs": [],
+            "apiArgs": [],
+            "category": "Accessibility"
+          }
+        ]
+      };
+    </script>
+  </body>
+</html>
