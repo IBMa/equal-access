@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!--
+   /******************************************************************************
+     Copyright:: 2026- IBM, Inc
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+  *****************************************************************************/
+-->
+<html lang="en-US">
+  <head>
+    <title>aria_child_tabbable: required children owned through aria-owns</title>
+    <meta charset="UTF-8" />
+  </head>
+
+  <body>
+    <main>
+      <!-- The group owns the menu items, and one of them is tabbable: pass -->
+      <div role="menu" aria-label="Owned and tabbable"><div role="group" aria-owns="i1 i2"></div></div>
+      <div role="menuitem" id="i1" tabindex="0">First</div>
+      <div role="menuitem" id="i2" tabindex="-1">Second</div>
+
+      <!-- The group owns the menu items, but none of them is tabbable: fail -->
+      <div role="menu" aria-label="Owned, none tabbable"><div role="group" aria-owns="i3 i4"></div></div>
+      <div role="menuitem" id="i3" tabindex="-1">Third</div>
+      <div role="menuitem" id="i4" tabindex="-1">Fourth</div>
+    </main>
+    <script>
+      UnitTest = {
+        ruleIds: ["aria_child_tabbable"],
+        results: [
+          {
+            "ruleId": "aria_child_tabbable",
+            "value": [
+              "INFORMATION",
+              "PASS"
+            ],
+            "path": {
+              "dom": "/html[1]/body[1]/main[1]/div[1]",
+              "aria": "/document[1]/main[1]/menu[1]"
+            },
+            "reasonId": "pass",
+            "message": "Rule Passed",
+            "messageArgs": [],
+            "apiArgs": [],
+            "category": "Accessibility"
+          },
+          {
+            "ruleId": "aria_child_tabbable",
+            "value": [
+              "INFORMATION",
+              "FAIL"
+            ],
+            "path": {
+              "dom": "/html[1]/body[1]/main[1]/div[4]",
+              "aria": "/document[1]/main[1]/menu[2]"
+            },
+            "reasonId": "fail_missing_child",
+            "message": "None of the descendent elements with \"group\" role is tabbable",
+            "messageArgs": [
+              "div",
+              "group"
+            ],
+            "apiArgs": [],
+            "category": "Accessibility"
+          }
+        ]
+      };
+    </script>
+  </body>
+</html>

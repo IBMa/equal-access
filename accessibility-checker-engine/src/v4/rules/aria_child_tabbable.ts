@@ -18,6 +18,26 @@ import { CommonUtil } from "../util/CommonUtil";
 import { ARIADefinitions } from "../../v2/aria/ARIADefinitions";
 import { VisUtil } from "../util/VisUtil";
 
+/**
+ * Whether a descendant of the element, an element it owns through aria-owns, or a descendant of
+ * an owned element is tabbable. Owned elements are looked up in the element's own document or
+ * shadow root, and hidden ones are skipped.
+ */
+function hasTabbableDescendantOrOwned(elem: Element): boolean {
+    const candidates: Element[] = Array.from(elem.querySelectorAll("*"));
+    const owns = elem.getAttribute("aria-owns");
+    if (owns && owns.trim().length > 0) {
+        const root = elem.getRootNode() as Document | ShadowRoot;
+        for (const id of owns.trim().split(/\s+/)) {
+            const owned = root.getElementById ? root.getElementById(id) : null;
+            if (owned && owned !== elem && !elem.contains(owned)) {
+                candidates.push(owned, ...Array.from(owned.querySelectorAll("*")));
+            }
+        }
+    }
+    return candidates.some((candidate) => !CommonUtil.shouldNodeBeSkippedHidden(candidate) && CommonUtil.isTabbable(candidate));
+}
+
 export const aria_child_tabbable: Rule = {
     id: "aria_child_tabbable",
     context: "dom:*[role]",
@@ -115,27 +135,10 @@ export const aria_child_tabbable: Rule = {
 
                         passed = CommonUtil.isTabbable(r);
                         
-                        // Required child is not focusable via tabindex. See if there is a grandchild that is focusable by default or by tabindex.
+                        // Required child is not focusable via tabindex. See if one of its descendants, or an element
+                        // it owns through aria-owns (or a descendant of that element), is focusable by default or by tabindex.
                         if (!passed) {
-                            let xp2 = "descendant::*";
-                            let xpathResult2 = doc.evaluate(xp2, r, CommonUtil.defaultNSResolver, 0 /* XPathResult.ANY_TYPE */, null);
-                            let r2 = xpathResult2.iterateNext();
-                            while (r2 && !passed) {
-                                // Following are the steps that are executed at this stage to determine if the node should be classified as hidden
-                                // or not.
-                                //  1. Only run isNodeVisible check if hidden content should NOT be checked. In the case that hidden content is to,
-                                //     be scanned then we can just scan everything as normal. In the case that the current node is hidden we do not
-                                //     add it to the roleToElems hash at all or even do any checking for it at all.
-                                //
-                                // Note: The if conditions uses short-circuiting so if the first condition is not true it will not check the next one,
-                                //       so on and so forth.
-                                if (CommonUtil.shouldNodeBeSkippedHidden(r2)) {
-                                    r2 = xpathResult2.iterateNext();
-                                    continue;
-                                }
-                                passed = CommonUtil.isTabbable(r);
-                                r2 = xpathResult2.iterateNext();
-                            }
+                            passed = hasTabbableDescendantOrOwned(r);
                         }
 
                         if (!passed) {
