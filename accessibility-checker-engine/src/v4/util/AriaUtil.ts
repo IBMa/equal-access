@@ -436,7 +436,7 @@ export class AriaUtil {
     public static getRoles(ele: Element, considerImplicitRoles: boolean): string[] {
         let roles: string[] = [];
         if (ele && ele.hasAttribute && ele.hasAttribute("role")) {
-            let attrRoles = CommonUtil.normalizeSpacing(ele.getAttribute("role").trim()).split(" ");
+            let attrRoles = CommonUtil.normalizeSpacing(ele.getAttribute("role").trim().toLowerCase()).split(" ");
             for (let i = 0; i < attrRoles.length; ++i) {
                 roles.push(attrRoles[i]);
             }
