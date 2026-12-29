@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu items owned by a group</title>
+  </head>
+  <body>
+    <div role="menu" aria-label="File">
+      <div role="group" aria-owns="first second"></div>
+    </div>
+    <div role="menuitem" id="first" tabindex="-1">Open</div>
+    <div role="menuitem" id="second" tabindex="0">Save</div>
+
+    <div role="menu" aria-label="Edit">
+      <div role="group" aria-owns="cut hidden-item other"></div>
+    </div>
+    <div role="menuitem" id="cut" tabindex="-1">Cut</div>
+    <div role="menuitem" id="hidden-item" tabindex="0" hidden>Copy</div>
+    <button id="other">Unrelated action</button>
+
+    <div id="host"></div>
+    <script>
+      // The same ID in the document is not tabbable.
+      document.getElementById("host").attachShadow({ mode: "open" }).innerHTML = `
+        <div role="menu" aria-label="Edit">
+          <div role="group" aria-owns="cut"></div>
+        </div>
+        <div role="menuitem" id="cut" tabindex="0">Cut</div>
+      `;
+
+      UnitTest = {
+        ruleIds: ["aria_child_tabbable"],
+        results: [
+          {
+            ruleId: "aria_child_tabbable",
+            value: ["INFORMATION", "PASS"],
+            path: { dom: "/html[1]/body[1]/div[1]", aria: "/document[1]/menu[1]" },
+            reasonId: "pass",
+            message: "Rule Passed",
+            messageArgs: [],
+            apiArgs: [],
+            category: "Accessibility"
+          },
+          {
+            ruleId: "aria_child_tabbable",
+            value: ["INFORMATION", "FAIL"],
+            path: { dom: "/html[1]/body[1]/div[4]", aria: "/document[1]/menu[2]" },
+            reasonId: "fail_missing_child",
+            message: 'None of the descendent elements with "group" role is tabbable',
+            messageArgs: ["div", "group"],
+            apiArgs: [],
+            category: "Accessibility"
+          },
+          {
+            ruleId: "aria_child_tabbable",
+            value: ["INFORMATION", "PASS"],
+            path: {
+              dom: "/html[1]/body[1]/div[7]/#document-fragment[1]/div[1]",
+              aria: "/document[1]/menu[3]"
+            },
+            reasonId: "pass",
+            message: "Rule Passed",
+            messageArgs: [],
+            apiArgs: [],
+            category: "Accessibility"
+          }
+        ]
+      };
+    </script>
+  </body>
+</html>

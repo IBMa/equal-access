@@ -16,6 +16,7 @@ import { eRulePolicy, eToolkitLevel } from "../api/IRule";
 import { AriaUtil } from "../util/AriaUtil";
 import { CommonUtil } from "../util/CommonUtil";
 import { ARIADefinitions } from "../../v2/aria/ARIADefinitions";
+import { FragmentUtil } from "../../v2/checker/accessibility/util/fragment";
 import { VisUtil } from "../util/VisUtil";
 
 export const aria_child_tabbable: Rule = {
@@ -114,7 +115,18 @@ export const aria_child_tabbable: Rule = {
                         }
 
                         passed = CommonUtil.isTabbable(r);
-                        
+
+                        // A group can own the widget's items outside its DOM subtree.
+                        if (!passed && r.getAttribute("role") === "group" && r.hasAttribute("aria-owns")) {
+                            const root = FragmentUtil.getOwnerFragment(r);
+                            passed = r.getAttribute("aria-owns").trim().split(/\s+/).some(id => {
+                                const item = root.getElementById(id);
+                                return item && reqChildren.includes(AriaUtil.getResolvedRole(item))
+                                    && !VisUtil.isNodeHiddenFromAT(item)
+                                    && CommonUtil.isTabbable(item);
+                            });
+                        }
+
                         // Required child is not focusable via tabindex. See if there is a grandchild that is focusable by default or by tabindex.
                         if (!passed) {
                             let xp2 = "descendant::*";
