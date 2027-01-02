@@ -187,7 +187,7 @@ export class ColorUtil {
                 return new ColorObj(m[1], m[2], m[3], m[4]);
             }
         } else if (cssStyleColor.charAt(0) != "#") {
-            return null;
+            return ColorUtil.fromColorFunction(cssStyleColor);
         } else {
             if (cssStyleColor.length === 4) {
                 // The three-digit RGB (#rgb) is converted to six-digit form (#rrggbb) by replicating digits
@@ -203,6 +203,60 @@ export class ColorUtil {
         }
         //    return null; // Unreachable
     };
+
+    // getComputedStyle does not resolve these to rgb(): oklch(), oklab(), lch(), lab() and color(), e.g. oklch(0.75 0.1275 60 / 0.5)
+    // The conversions are from https://www.w3.org/TR/css-color-4/#color-conversion-code
+    private static fromColorFunction(cssStyleColor : string) : ColorObj {
+        let m = cssStyleColor.match(/^(?:(oklch|oklab|lch|lab)\(|color\((srgb-linear|srgb|display-p3) )([^)\/]+)(?:\/([^)]+))?\)/);
+        if (m === null) return null;
+        let space = m[1] || m[2];
+        let toNumber = (value : string) => value.trim() === "none" ? 0 : parseFloat(value);
+        let [c1, c2, c3] = m[3].trim().split(/\s+/).map(toNumber);
+        let alpha = m[4] ? toNumber(m[4]) : 1;
+        if (isNaN(c1 + c2 + c3 + alpha)) return null;
+
+        if (space === "oklch" || space === "lch") {
+            // c2 is the chroma and c3 the hue in degrees
+            let hue = c3 * Math.PI / 180;
+            c3 = c2 * Math.sin(hue);
+            c2 = c2 * Math.cos(hue);
+        }
+        let multiply = (matrix : number[][], v : number[]) => matrix.map(row => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]);
+        let toLinear = (c : number) => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        let linear = [c1, c2, c3]; // srgb-linear
+        if (space === "srgb") {
+            linear = linear.map(toLinear);
+        } else if (space === "display-p3") {
+            linear = multiply([
+                [1.2249402, -0.2249402, 0],
+                [-0.0420570, 1.0420570, 0],
+                [-0.0196376, -0.0786360, 1.0982736]
+            ], linear.map(toLinear));
+        } else if (space === "oklab" || space === "oklch") {
+            linear = multiply([
+                [4.0767417, -3.3077116, 0.2309699],
+                [-1.2684380, 2.6097574, -0.3413194],
+                [-0.0041961, -0.7034186, 1.7076147]
+            ], [
+                Math.pow(c1 + 0.3963378 * c2 + 0.2158038 * c3, 3),
+                Math.pow(c1 - 0.1055613 * c2 - 0.0638542 * c3, 3),
+                Math.pow(c1 - 0.0894842 * c2 - 1.2914855 * c3, 3)
+            ]);
+        } else if (space === "lab" || space === "lch") {
+            let f = (c1 + 16) / 116;
+            let toXYZ = (t : number) => t > 6 / 29 ? t * t * t : (116 * t - 16) * 27 / 24389;
+            linear = multiply([
+                [3.1341359, -1.6173860, -0.4906622],
+                [-0.9787955, 1.9162544, 0.0334429],
+                [0.0719554, -0.2289768, 1.4053860]
+            ], [0.9642957 * toXYZ(f + c2 / 500), toXYZ(f), 0.8251046 * toXYZ(f - c3 / 200)]);
+        }
+        // Clip the colors that are outside of sRGB, as the browsers do
+        let [red, green, blue] = linear
+            .map(c => c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055)
+            .map(c => Math.round(255 * Math.min(1, Math.max(0, c))));
+        return alpha < 1 ? new ColorObj(red, green, blue, alpha) : new ColorObj(red, green, blue);
+    }
 
  public static ColorCombo(ruleContext : HTMLElement) {
     try { 
@@ -237,7 +291,7 @@ export class ColorUtil {
         if (!compStyleColor)
             compStyleColor = "black";
         var fg = ColorUtil.Color(compStyleColor);
-        var reColor = /transparent|rgba?\([^)]+\)/gi;
+        var reColor = /transparent|(?:rgba?|(?:ok)?lab|(?:ok)?lch|color)\([^)]+\)/gi;
         var guessGradColor = function (gradList, bgColor, fgColor) {
             try {
                 // If there's only one color, return that
@@ -292,6 +346,8 @@ export class ColorUtil {
             var thisBgColor = null;
             if (cStyle.backgroundColor && cStyle.backgroundColor != "transparent" && cStyle.backgroundColor != "rgba(0, 0, 0, 0)") {
                 thisBgColor = ColorUtil.Color(cStyle.backgroundColor);
+                // The code below reads an alpha of 0 as opaque
+                if (thisBgColor && thisBgColor.alpha === 0) thisBgColor = null;
             }
             // If there is a gradient involved, set thisBgColor to the worst color combination available against the foreground
             if (cStyle.backgroundImage && cStyle.backgroundImage.indexOf && cStyle.backgroundImage.indexOf("gradient") != -1) {
@@ -303,6 +359,7 @@ export class ColorUtil {
                             gradColors.splice(i--, 1);
                         } else {
                             let colorComp = ColorUtil.Color(gradColors[i]);
+                            if (!colorComp) continue;
                             if (colorComp.alpha !== undefined && colorComp.alpha < 1) {
                                 // mix the grdient bg color wit parent bg if alpha < 1
                                 let compStackBg = thisStackBG || priorStackBG;
